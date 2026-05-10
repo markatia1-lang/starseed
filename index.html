@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starseed Montessori School CRM</title>
+  <meta name="description"
+    content="Starseed Montessori School CRM – Manage Meta ad leads from first call to enrollment." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } 100% { transform: scale(1); opacity: 1; } }
+  </style>
+  <link rel="stylesheet" href="style.css?v=11">
+</head>
+
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-particles" id="loginParticles"></div>
+    <div class="login-card" id="loginCard">
+      <div class="login-card-left">
+        <div class="login-logo">
+          <img src="logo.png" alt="Starseed Montessori" class="login-logo-img" />
+          <h1 class="login-title">Starseed</h1>
+          <p class="login-subtitle">Montessori School CRM</p>
+        </div>
+        <div class="login-footer">
+          <span>🔒 Secure Access</span>
+        </div>
+      </div>
+      <div class="login-card-right">
+        <div class="login-select-step" id="loginSelectStep">
+          <p class="login-instruction">Select your profile</p>
+          <div class="login-user-grid" id="loginUserGrid"></div>
+        </div>
+        <div class="login-pin-step hidden" id="loginPinStep">
+          <div class="login-selected-user" id="loginSelectedUser"></div>
+          <p class="login-instruction">Enter your 4-digit PIN</p>
+          <div class="pin-input-group" id="pinInputGroup">
+            <input type="tel" class="pin-digit" maxlength="1" data-index="0" autocomplete="new-password"
+              style="-webkit-text-security: disc;" />
+            <input type="tel" class="pin-digit" maxlength="1" data-index="1" autocomplete="new-password"
+              style="-webkit-text-security: disc;" />
+            <input type="tel" class="pin-digit" maxlength="1" data-index="2" autocomplete="new-password"
+              style="-webkit-text-security: disc;" />
+            <input type="tel" class="pin-digit" maxlength="1" data-index="3" autocomplete="new-password"
+              style="-webkit-text-security: disc;" />
+          </div>
+          <div class="pin-error hidden" id="pinError">Incorrect PIN. Please try again.</div>
+          <div class="login-pin-actions">
+            <button type="button" class="btn-ghost btn-sm" onclick="backToUserSelect()">← Back</button>
+            <button type="button" class="login-forgot-btn" onclick="forgotPin()">Forgot PIN?</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <img src="logo.png" alt="Starseed Montessori" class="sidebar-logo-img" />
+      <div class="logo-text">
+        <span class="logo-name">Starseed</span>
+        <span class="logo-sub">Montessori School CRM</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard',this)">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="leads" onclick="navigateTo('leads',this)">
+        <span class="nav-icon">🎯</span><span>Leads</span>
+      </a>
+      <a href="#" class="nav-item" data-page="pipeline" onclick="navigateTo('pipeline',this)">
+        <span class="nav-icon">🔀</span><span>Pipeline</span>
+      </a>
+      <a href="#" class="nav-item" data-page="team" onclick="navigateTo('team',this)">
+        <span class="nav-icon">👥</span><span>Team</span>
+      </a>
+      <a href="#" class="nav-item" data-page="reports" onclick="navigateTo('reports',this)">
+        <span class="nav-icon">📈</span><span>Reports</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-team">
+      <p class="team-label">Team Online</p>
+      <div class="team-avatars" id="sidebarTeamAvatars"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-wrapper">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <img src="logo.png" alt="Starseed" class="topbar-logo" />
+        <div class="cloud-status" id="cloudStatus" title="Connecting to cloud..." onclick="forceSyncNow()">☁️</div>
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="globalSearch" placeholder="Search leads…" oninput="handleSearch(this.value)" />
+        </div>
+        <button class="btn-primary" onclick="openAddLead()">+ Add Lead</button>
+        <div class="user-badge" id="currentUserBadge" onclick="toggleUserMenu()">
+          <div class="user-avatar" id="currentUserAvatar">N</div>
+          <span id="currentUserName">Naeem</span>
+          <span class="chevron">▾</span>
+        </div>
+        <button class="lock-btn" onclick="lockScreen()" title="Lock Screen">🔒</button>
+        <div class="user-menu hidden" id="userMenu"></div>
+      </div>
+    </header>
+
+    <!-- NOTIFICATION BANNER -->
+    <div class="notification-banner hidden" id="taskNotification">
+      <div class="nb-content">
+        <span class="nb-icon">🔔</span>
+        <span class="nb-text" id="nbText">You have leads assigned to you.</span>
+        <button class="nb-btn" onclick="viewMyLeads()">View Leads</button>
+      </div>
+      <button class="nb-close" onclick="closeNotification()">✕</button>
+    </div>
+
+    <!-- WATERMARK -->
+    <div class="watermark" aria-hidden="true">
+      <img src="logo.png" alt="" class="watermark-img" />
+    </div>
+
+    <!-- PAGES -->
+    <main class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <section id="page-dashboard" class="page active">
+        <div class="stats-grid" id="statsGrid"></div>
+        <!-- SALES FUNNEL -->
+        <div class="card funnel-card" id="funnelCard">
+          <div class="card-header">
+            <h3>🔻 Sales Funnel</h3>
+            <span class="funnel-subtitle" id="funnelSubtitle">Lead progression towards enrollment</span>
+          </div>
+          <div class="funnel-container" id="funnelContainer"></div>
+        </div>
+
+        <div class="dashboard-bottom">
+          <div class="card recent-leads-card">
+            <div class="card-header">
+              <h3>Recent Leads</h3>
+              <button class="link-btn" onclick="navigateTo('leads', document.querySelector('[data-page=leads]'))">View
+                All</button>
+            </div>
+            <div id="recentLeadsList"></div>
+          </div>
+          <div class="card activity-card">
+            <div class="card-header">
+              <h3>Activity Feed</h3>
+            </div>
+            <div id="activityFeed"></div>
+          </div>
+        </div>
+        <div class="card mt-20">
+          <div class="card-header">
+            <h3>Pipeline Overview</h3>
+          </div>
+          <div id="dashboardPipelineBar"></div>
+        </div>
+      </section>
+
+      <!-- LEADS PAGE -->
+      <section id="page-leads" class="page">
+        <div class="leads-toolbar">
+          <div class="filter-group">
+            <select id="filterStatus" onchange="renderLeads()">
+              <option value="">All Stages</option>
+              <option value="new">New Lead</option>
+              <option value="calling">Calling</option>
+              <option value="interested">Interested</option>
+              <option value="followup">Follow-Up</option>
+              <option value="visit">Visit Scheduled</option>
+              <option value="won">Won 🏆</option>
+              <option value="lost">Lost</option>
+            </select>
+            <select id="filterAssignee" onchange="renderLeads()">
+              <option value="">All Team</option>
+            </select>
+            <select id="filterSource" onchange="renderLeads()">
+              <option value="">All Sources</option>
+              <option value="meta">Meta Ads</option>
+              <option value="instagram">Instagram</option>
+              <option value="referral">Referral</option>
+              <option value="walk-in">Walk-In</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="view-toggle" style="gap:8px; align-items:center;">
+            <input type="file" id="csvUploadInput" accept=".csv" style="display:none"
+              onchange="handleCSVUpload(event)" />
+            <button class="btn-ghost admin-only" onclick="downloadCSVTemplate()"
+              style="display:none; padding:6px 12px; font-size:12px;">📥 Template</button>
+            <button class="btn-ghost admin-only" onclick="document.getElementById('csvUploadInput').click()"
+              style="display:none; padding:6px 12px; font-size:12px;">⬆️ Import</button>
+            <button class="view-btn active" id="viewGrid" onclick="setView('grid',this)">⊞ Grid</button>
+            <button class="view-btn" id="viewList" onclick="setView('list',this)">☰ List</button>
+          </div>
+        </div>
+        <div id="leadsContainer" class="leads-grid"></div>
+      </section>
+
+      <!-- PIPELINE PAGE -->
+      <section id="page-pipeline" class="page">
+        <div class="pipeline-board" id="pipelineBoard"></div>
+      </section>
+
+      <!-- TEAM PAGE -->
+      <section id="page-team" class="page">
+        <div class="team-header admin-only"
+          style="display:none; justify-content:space-between; align-items:center; margin-bottom:20px; background:var(--bg2); padding:16px 20px; border-radius:12px; border:1px solid var(--border);">
+          <div style="display:flex; align-items:center; gap:12px">
+            <span style="font-size:24px">💾</span>
+            <div>
+              <h3 style="margin:0; font-size:16px; color:var(--text)">Database Backup</h3>
+              <p style="margin:4px 0 0; font-size:12px; color:var(--text3)">Export or import your complete CRM database
+              </p>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px">
+            <input type="file" id="backupUploadInput" accept=".json" style="display:none"
+              onchange="handleBackupImport(event)" />
+            <button class="btn-ghost" onclick="downloadBackup()">📥 Export Backup</button>
+            <button class="btn-primary" onclick="document.getElementById('backupUploadInput').click()">📤 Import
+              Backup</button>
+          </div>
+        </div>
+        <div class="team-grid" id="teamGrid"></div>
+      </section>
+
+      <!-- REPORTS PAGE -->
+      <section id="page-reports" class="page">
+        <div class="stats-grid" id="reportStats"></div>
+        <div class="reports-charts">
+          <div class="card">
+            <div class="card-header">
+              <h3>Leads by Stage</h3>
+            </div>
+            <div id="stageChart" class="bar-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Leads by Source</h3>
+            </div>
+            <div id="sourceChart" class="bar-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Team Performance</h3>
+            </div>
+            <div id="teamChart" class="bar-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Conversion Rate</h3>
+            </div>
+            <div id="conversionChart" class="bar-chart"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ADD / EDIT LEAD MODAL -->
+  <div class="modal-overlay hidden" id="leadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Lead</h2>
+        <button class="modal-close" onclick="closeModal('leadModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="leadForm" onsubmit="saveLead(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Parent Name *</label>
+              <input type="text" id="fParentName" required placeholder="e.g. Ahmed Ali" />
+            </div>
+            <div class="form-group">
+              <label>Student Name</label>
+              <input type="text" id="fStudentName" placeholder="e.g. Sara Ahmed" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>WhatsApp Number *</label>
+              <input type="tel" id="fWhatsapp" required placeholder="e.g. 03001234567" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Class / Grade</label>
+              <input type="text" id="fClass" placeholder="e.g. Grade 5" />
+            </div>
+            <div class="form-group">
+              <label>Lead Source</label>
+              <select id="fSource">
+                <option value="meta">Meta Ads</option>
+                <option value="instagram">Instagram</option>
+                <option value="referral">Referral</option>
+                <option value="walk-in">Walk-In</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Stage</label>
+              <select id="fStage">
+                <option value="new">New Lead</option>
+                <option value="calling">Calling</option>
+                <option value="interested">Interested</option>
+                <option value="followup">Follow-Up</option>
+                <option value="visit">Visit Scheduled</option>
+                <option value="won">Won 🏆</option>
+                <option value="lost">Lost</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Assign To</label>
+              <select id="fAssignee"></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Ad Campaign</label>
+              <input type="text" id="fCampaign" placeholder="e.g. Admissions 2025" />
+            </div>
+            <div class="form-group">
+              <label>Follow-Up Date</label>
+              <input type="date" id="fFollowupDate" />
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>Notes</label>
+            <textarea id="fNotes" rows="3" placeholder="Any notes about this lead…"></textarea>
+          </div>
+          <input type="hidden" id="fLeadId" />
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" onclick="closeModal('leadModal')">Cancel</button>
+            <button type="submit" class="btn-primary">Save Lead</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEAD DETAIL MODAL -->
+  <div class="modal-overlay hidden" id="detailModal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2 id="detailTitle">Lead Details</h2>
+        <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- TEAM MEMBER MODAL -->
+  <div class="modal-overlay hidden" id="teamModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="teamModalTitle">Team Member</h2>
+        <button class="modal-close" onclick="closeModal('teamModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="teamForm" onsubmit="saveTeamMember(event)">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" id="tName" required placeholder="e.g. Ahmed Ali" />
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <input type="text" id="tRole" placeholder="e.g. Sales Executive" />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="tPhone" placeholder="+92 300 0000000" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="tEmail" placeholder="ahmed@school.com" />
+          </div>
+          <div class="form-group">
+            <label>Login PIN (4 digits)</label>
+            <input type="text" id="tPin" placeholder="e.g. 1234" maxlength="4" pattern="[0-9]{4}" inputmode="numeric"
+              title="Enter a 4-digit PIN" />
+          </div>
+          <div class="form-group">
+            <label>Super Admin</label>
+            <select id="tSuperAdmin">
+              <option value="false">No</option>
+              <option value="true">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Avatar Color</label>
+            <div class="color-picker" id="colorPicker"></div>
+          </div>
+          <div class="form-group">
+            <label>Profile Photo</label>
+            <input type="file" id="tPhoto" accept="image/*" />
+            <input type="hidden" id="tPhotoBase64" />
+            <div style="margin-top:10px;">
+              <img id="tPhotoPreview"
+                style="width:72px; height:72px; border-radius:50%; object-fit:cover; display:none; border:2px solid var(--border);" />
+            </div>
+          </div>
+          <input type="hidden" id="tMemberId" />
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" onclick="closeModal('teamModal')">Cancel</button>
+            <button type="submit" class="btn-primary">Save Member</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- SET PIN MODAL (first-time login) -->
+  <div class="modal-overlay hidden" id="setPinModal">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-header">
+        <h2>🔐 Set Your Login PIN</h2>
+        <button class="modal-close" onclick="closeModal('setPinModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text2);font-size:13px;margin-bottom:20px;line-height:1.6">Create a 4-digit PIN to secure
+          your account. You'll need this PIN every time you log in.</p>
+        <form id="setPinForm" onsubmit="saveNewPin(event)">
+          <div class="form-group">
+            <label>New PIN (4 digits)</label>
+            <input type="tel" id="newPin1" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"
+              placeholder="Enter 4-digit PIN" required
+              style="text-align:center;font-size:20px;letter-spacing:12px;-webkit-text-security: disc;" />
+          </div>
+          <div class="form-group">
+            <label>Confirm PIN</label>
+            <input type="tel" id="newPin2" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password"
+              placeholder="Re-enter PIN" required
+              style="text-align:center;font-size:20px;letter-spacing:12px;-webkit-text-security: disc;" />
+          </div>
+          <div class="pin-error hidden" id="setPinError" style="margin-bottom:12px">Error</div>
+          <div class="form-actions">
+            <button type="button" class="btn-ghost" onclick="closeModal('setPinModal')">Skip for Now</button>
+            <button type="submit" class="btn-primary">🔒 Set PIN</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- SYNC PROGRESS OVERLAY -->
+  <div class="modal-overlay hidden" id="syncOverlay" style="z-index: 10000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);">
+    <div class="modal" style="max-width: 400px; text-align: center; padding: 40px 30px;">
+      <div class="sync-icon-large" style="font-size: 64px; margin-bottom: 20px; animation: pulse 2s infinite;">☁️</div>
+      <h2 style="margin-bottom: 10px;">Syncing to Cloud</h2>
+      <p style="color: var(--text3); font-size: 14px; margin-bottom: 30px;">Please wait while we secure your data in the cloud...</p>
+      
+      <div class="progress-container" style="width: 100%; height: 8px; background: var(--bg3); border-radius: 10px; overflow: hidden; margin-bottom: 12px;">
+        <div id="syncProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.3s ease;"></div>
+      </div>
+      <div id="syncStatusText" style="font-size: 12px; font-weight: 600; color: var(--accent);">0% Complete</div>
+    </div>
+  </div>
+
+  <!-- FIREBASE COMPAT SCRIPTS (Works better for local files) -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+  
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzakVMWNdivQ8dKndCwxqVWQpAVuCicVA",
+      authDomain: "starseedmontessori-c0543.firebaseapp.com",
+      databaseURL: "https://starseedmontessori-c0543-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "starseedmontessori-c0543",
+      storageBucket: "starseedmontessori-c0543.firebasestorage.app",
+      messagingSenderId: "652078585372",
+      appId: "1:652078585372:web:bd4df96b9883b25ac271d9",
+      measurementId: "G-C2E19WWW8S"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    window.db = db;
+    // Mock fs functions for compatibility with data.js
+    window.fs = { 
+      collection: (db, col) => db.collection(col),
+      doc: (db, col, id) => db.collection(col).doc(id),
+      getDocs: (ref) => ref.get(),
+      setDoc: (ref, data) => ref.set(data),
+      deleteDoc: (ref) => ref.delete(),
+      onSnapshot: (ref, cb) => ref.onSnapshot(cb),
+      writeBatch: (db) => db.batch()
+    };
+    
+    // Initialize CRM Cloud Sync
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.crmDB) {
+        window.crmDB.init().then(() => {
+          if (window.initAppStatus) window.initAppStatus();
+        });
+      }
+    });
+  </script>
+  <script src="data.js?v=1.2"></script>
+  <script src="ui.js?v=1.2"></script>
+  <script src="app.js?v=1.2"></script>
+</body>
+
+</html>
